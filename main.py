@@ -64,16 +64,6 @@ def menu_tampilkan_riwayat():
     print("\n=== Riwayat Transaksi (Lama ke Baru) ===")
     print(riwayat.tampilkan_semua_riwayat())
 
-def menu_riwayat_produk():
-    print("\n=== Riwayat per Produk ===")
-    kode = input("Kode produk : ")
-    print(riwayat.tampilkan_riwayat_produk(kode))
-
-def menu_riwayat_terbaru():
-    print("\n=== Riwayat Terbaru ===")
-    n = input("Tampilkan berapa riwayat terbaru? : ")
-    print(riwayat.tampilkan_riwayat_terbaru(n))
-
 # ==========================================
 # MENU UTAMA PROGRAM
 # ==========================================
@@ -107,10 +97,6 @@ def main():
             menu_hapus_produk()
         elif pilihan == "7":
             menu_tampilkan_riwayat()
-        elif pilihan == "8":
-            menu_riwayat_produk()
-        elif pilihan == "9":
-            menu_riwayat_terbaru()
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break
