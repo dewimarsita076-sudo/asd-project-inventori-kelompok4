@@ -59,7 +59,7 @@ def menu_hapus_produk():
         print(pesan)
     else:
         print("Penghapusan dibatalkan.")
-        
+
 def menu_tampilkan_riwayat():
     print("\n=== Riwayat Transaksi (Lama ke Baru) ===")
     print(riwayat.tampilkan_semua_riwayat())
@@ -78,10 +78,11 @@ def main():
         print("4. Update Stok Produk")
         print("5. Update Harga Produk")
         print("6. Hapus Produk")
+        print("7. Tampilkan Semua Riwayat")
         print("0. Keluar")
         print("="*30)
         
-        pilihan = input("Pilih menu (0-6): ").strip()
+        pilihan = input("Pilih menu (0-7): ").strip()
         
         if pilihan == "1":
             menu_tambah_produk()
