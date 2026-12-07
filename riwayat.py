@@ -120,3 +120,79 @@ def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru):
         "waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     daftar_riwayat.insert_akhir(catatan)
+
+
+# ---------------------------------------------------------------------------
+# Fungsi bantu membuat tabel riwayat (Traversal langsung tanpa salin ke list)
+# ---------------------------------------------------------------------------
+def _ekstrak_kolom(catatan):
+    """Ambil 7 nilai atribut catatan dalam urutan kolom tabel."""
+    return (
+        str(catatan["no_urut"]),
+        catatan["waktu"],
+        catatan["aksi"],
+        catatan["kode_produk"],
+        catatan["nama_produk"],
+        catatan["nilai_lama"],
+        catatan["nilai_baru"],
+    )
+
+
+def buat_tabel_riwayat(iterator_node):
+    """Bangun string tabel dari iterator Node (maju/mundur) tanpa menyalin ke list."""
+    header = ("No", "Waktu", "Aksi", "Kode", "Nama Produk", "Nilai Lama", "Nilai Baru")
+    lebar = [len(h) for h in header]
+
+    # Pass 1: Hitung lebar maksimum tiap kolom langsung lewat traversal node
+    ada_data = False
+    for node in iterator_node():
+        ada_data = True
+        kolom = _ekstrak_kolom(node.data)
+        for i in range(len(header)):
+            if len(kolom[i]) > lebar[i]:
+                lebar[i] = len(kolom[i])
+
+    if not ada_data:
+        return None
+
+    def format_baris(isi):
+        # Kolom No (indeks 0) rata kanan, kolom lainnya rata kiri
+        terformat = [
+            isi[0].rjust(lebar[0]),
+            isi[1].ljust(lebar[1]),
+            isi[2].ljust(lebar[2]),
+            isi[3].ljust(lebar[3]),
+            isi[4].ljust(lebar[4]),
+            isi[5].ljust(lebar[5]),
+            isi[6].ljust(lebar[6]),
+        ]
+        return " | ".join(terformat)
+
+    garis_tipis = "-+-".join("-" * l for l in lebar)
+    garis_header = "=+=".join("=" * l for l in lebar)
+
+    hasil = [garis_tipis, format_baris(header), garis_header]
+
+    # Pass 2: Susun baris tabel langsung lewat traversal node
+    for node in iterator_node():
+        hasil.append(format_baris(_ekstrak_kolom(node.data)))
+
+    hasil.append(garis_tipis)
+    return "\n".join(hasil)
+
+
+# ---------------------------------------------------------------------------
+# R2: Tampilkan seluruh riwayat (lama ke baru)
+# ---------------------------------------------------------------------------
+def tampilkan_semua_riwayat():
+    """Return string tabel semua riwayat dari head ke tail beserta ringkasannya."""
+    if daftar_riwayat.kosong():
+        return "Belum ada riwayat transaksi."
+
+    tabel = buat_tabel_riwayat(daftar_riwayat.maju)
+    tambah, ubah_stok, ubah_harga, hapus = daftar_riwayat.hitung_per_aksi()
+    ringkasan = (
+        f"Ringkasan : TAMBAH: {tambah} | UBAH_STOK: {ubah_stok} | "
+        f"UBAH_HARGA: {ubah_harga} | HAPUS: {hapus} | Total: {daftar_riwayat.jumlah}"
+    )
+    return f"{tabel}\n{ringkasan}"
