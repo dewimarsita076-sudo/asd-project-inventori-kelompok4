@@ -1,5 +1,6 @@
 import produk
 import riwayat
+import undo
 
 # ===========================================================================
 # Array of Struct: seluruh produk disimpan di sini
@@ -83,6 +84,15 @@ def menu_riwayat_terbaru():
         return
 
     print(riwayat.daftar_riwayat.tampil_terbaru(int(inp)))
+    
+def menu_undo():
+    print("\n=== Undo Aksi Terakhir ===")
+    _, pesan = undo.undo_terakhir()
+    print(pesan)
+
+def menu_lihat_aksi_terakhir():
+    print("\n=== Lihat Aksi Terakhir ===")
+    print(undo.lihat_aksi_terakhir())
 
 # ==========================================
 # MENU UTAMA PROGRAM
@@ -124,6 +134,10 @@ def main():
             menu_riwayat_per_produk()
         elif pilihan == "9":
             menu_riwayat_terbaru()
+        elif pilihan == "10":
+            menu_undo()
+        elif pilihan == "11":
+            menu_lihat_aksi_terakhir()
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break
