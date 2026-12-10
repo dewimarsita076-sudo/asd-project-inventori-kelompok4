@@ -196,3 +196,55 @@ def tampilkan_semua_riwayat():
         f"UBAH_HARGA: {ubah_harga} | HAPUS: {hapus} | Total: {daftar_riwayat.jumlah}"
     )
     return f"{tabel}\n{ringkasan}"
+
+
+# ---------------------------------------------------------------------------
+# R3: Tampilkan riwayat berdasarkan kode produk
+# ---------------------------------------------------------------------------
+
+def cari_riwayat_by_kode(kode_produk):
+    """
+    Menelusuri Doubly Linked List dari head ke tail.
+    Mengambil node yang memiliki kode produk sama (exact match).
+    """
+    kode = kode_produk.strip().casefold()
+
+    sekarang = daftar_riwayat.head
+
+    while sekarang is not None:
+        if sekarang.data["kode_produk"].casefold() == kode:
+            yield sekarang
+
+        sekarang = sekarang.next
+
+
+def tampilkan_riwayat_produk(kode_produk):
+    """
+    Menampilkan seluruh riwayat berdasarkan kode produk.
+    Return string tabel atau pesan jika tidak ditemukan.
+    """
+
+    kode = kode_produk.strip()
+
+    # Validasi kode kosong
+    if not kode:
+        return "Kode produk tidak boleh kosong."
+
+    # Membuat iterator untuk pencarian riwayat
+    def iterator_hasil():
+        return cari_riwayat_by_kode(kode)
+
+    # Menghitung jumlah riwayat yang ditemukan
+    jumlah = sum(1 for _ in iterator_hasil())
+
+    # Jika tidak ada riwayat
+    if jumlah == 0:
+        return f"Tidak ada riwayat untuk produk dengan kode '{kode}'."
+
+    # Membuat tabel dari hasil pencarian
+    tabel = buat_tabel_riwayat(iterator_hasil)
+
+    return (
+        f"Menampilkan {jumlah} riwayat untuk produk {kode}.\n"
+        f"{tabel}"
+    )

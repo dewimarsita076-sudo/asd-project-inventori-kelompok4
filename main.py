@@ -1,6 +1,11 @@
 import produk
 import riwayat
 
+# ===========================================================================
+# Array of Struct: seluruh produk disimpan di sini
+# ===========================================================================
+daftar_produk = []
+
 def menu_tambah_produk():
     print("\n=== Tambah Produk Baru ===")
     kode = input("Kode produk   : ")
@@ -64,6 +69,11 @@ def menu_tampilkan_riwayat():
     print("\n=== Riwayat Transaksi (Lama ke Baru) ===")
     print(riwayat.tampilkan_semua_riwayat())
 
+def menu_riwayat_per_produk():
+    print("\n=== Riwayat Transaksi per Produk ===")
+    kode = input("Masukkan kode produk: ")
+    print(riwayat.tampilkan_riwayat_produk(kode))
+
 # ==========================================
 # MENU UTAMA PROGRAM
 # ==========================================
@@ -79,10 +89,11 @@ def main():
         print("5. Update Harga Produk")
         print("6. Hapus Produk")
         print("7. Tampilkan Semua Riwayat")
+        print("8. Tampilkan Riwayat per Produk")
         print("0. Keluar")
         print("="*30)
         
-        pilihan = input("Pilih menu (0-7): ").strip()
+        pilihan = input("Pilih menu (0-8): ").strip()
         
         if pilihan == "1":
             menu_tambah_produk()
@@ -98,6 +109,8 @@ def main():
             menu_hapus_produk()
         elif pilihan == "7":
             menu_tampilkan_riwayat()
+        elif pilihan == "8":
+            menu_riwayat_per_produk()
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break

@@ -1,6 +1,12 @@
 # ===========================================================================
 # Array of Struct: seluruh produk disimpan di sini
 # ===========================================================================
+import riwayat
+
+
+import riwayat
+
+
 daftar_produk = []
 
 # ---------------------------------------------------------------------------
@@ -126,6 +132,16 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
         "harga": harga,
         "stok": stok,
     })
+
+    # Catat riwayat setelah produk berhasil ditambahkan
+    riwayat.catat_riwayat(
+        "TAMBAH",
+        kode,
+        nama,
+        "-",
+        riwayat.ringkasan_produk(stok, harga)
+    )
+
     return True, f"Produk {nama} berhasil ditambahkan."
 
 # ---------------------------------------------------------------------------
@@ -191,6 +207,15 @@ def update_stok_produk(kode, stok_baru):
     # Lanjut update jika nilainya berbeda
     produk["stok"] = stok_baru
 
+    # Catat riwayat setelah stok berhasil diperbarui
+    riwayat.catat_riwayat(
+        "UBAH_STOK",
+        kode,
+        nama,
+        str(stok_lama),
+        str(stok_baru)
+    )
+
     return True, f"Stok produk {nama} berhasil diperbarui: {stok_lama} menjadi {stok_baru}"
 
 # ---------------------------------------------------------------------------
@@ -220,6 +245,15 @@ def update_harga_produk(kode_produk, harga_baru_teks):
     item = daftar_produk[index]
     harga_lama = item["harga"]
     item["harga"] = harga_baru
+
+    # Catat riwayat setelah harga berhasil diperbarui
+    riwayat.catat_riwayat(
+        "UBAH_HARGA",
+        kode,
+        item["nama"],
+        format_rupiah(harga_lama),
+        format_rupiah(harga_baru)
+    )
     
     # 4. Format pesan output sukses
     pesan_sukses = (
@@ -241,7 +275,19 @@ def ambil_nama_produk(kode):
 def hapus_produk(kode):
     """Hapus produk dari list. Return (sukses, pesan)."""
     index = cari_index_by_kode(kode)
+
     if index == -1:
         return False, f"Produk dengan kode '{kode.strip()}' tidak ditemukan."
+
     produk = daftar_produk.pop(index)
+
+    # Catat riwayat setelah produk berhasil dihapus
+    riwayat.catat_riwayat(
+        "HAPUS",
+        produk["kode_produk"],
+        produk["nama"],
+        riwayat.ringkasan_produk(produk["stok"], produk["harga"]),
+        "-"
+    )
+
     return True, f"Produk {produk['nama']} berhasil dihapus dari sistem."
