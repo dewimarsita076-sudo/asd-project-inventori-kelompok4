@@ -44,3 +44,28 @@ class Stack:
 
 # Satu stack untuk seluruh aksi yang bisa dibatalkan selama program berjalan
 tumpukan_undo = Stack()
+
+AKSI_VALID = ("TAMBAH", "UBAH_STOK", "UBAH_HARGA", "HAPUS")
+
+
+# ---------------------------------------------------------------------------
+# U2: Rekam aksi otomatis ke Stack Undo
+# ---------------------------------------------------------------------------
+def rekam_undo(aksi, kode_produk, data_pulih, posisi=None):
+    """Merekam satu entri aksi ke puncak tumpukan_undo.
+    Dipanggil dari F1, F4, F5, dan F6 hanya setelah aksi berhasil."""
+    if aksi not in AKSI_VALID:
+        raise ValueError(f"Aksi undo tidak dikenal: {aksi}")
+
+    if aksi == "HAPUS" and posisi is None:
+        raise ValueError("Atribut 'posisi' wajib disertakan untuk aksi HAPUS.")
+
+    entri = {
+        "aksi": aksi,
+        "kode_produk": kode_produk,
+        "data_pulih": data_pulih,
+    }
+    if posisi is not None:
+        entri["posisi"] = posisi
+
+    tumpukan_undo.push(entri)
