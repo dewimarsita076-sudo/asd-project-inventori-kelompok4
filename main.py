@@ -106,6 +106,8 @@ def main():
         print("7. Tampilkan Semua Riwayat")
         print("8. Tampilkan Riwayat per Produk")
         print("9. Tampilkan Riwayat Terbaru")
+        print("10. Menu Undo")
+        print("11. Menu Lihat Aksi Terakhir")
         print("0. Keluar")
         print("="*30)
         
