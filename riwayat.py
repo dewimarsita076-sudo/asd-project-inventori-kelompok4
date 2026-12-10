@@ -69,6 +69,37 @@ class DoublyLinkedList:
             yield sekarang
             sekarang = sekarang.prev
 
+    # -----------------------------------------------------------------------
+    # R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
+    # -----------------------------------------------------------------------
+    def tampil_terbaru(self, n):
+        """
+        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
+        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
+        Return string tabel, atau pesan error/kosong.
+        """
+        if self.kosong():
+            return "Belum ada riwayat transaksi."
+
+        # Validasi N: harus bilangan bulat lebih dari 0
+        if not isinstance(n, int) or n <= 0:
+            return "Error: N harus berupa angka bulat lebih dari 0."
+
+        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
+        batas = min(n, self.jumlah)
+
+        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
+        def iterator_terbatas():
+            dihitung = 0
+            for node in self.mundur():
+                if dihitung >= batas:
+                    break
+                yield node
+                dihitung += 1
+
+        tabel = buat_tabel_riwayat(iterator_terbatas)
+        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
+
     def hitung_per_aksi(self):
         """Hitung jumlah catatan per aksi lewat satu traversal.
         Return (tambah, ubah_stok, ubah_harga, hapus)."""
