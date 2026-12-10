@@ -74,6 +74,16 @@ def menu_riwayat_per_produk():
     kode = input("Masukkan kode produk: ")
     print(riwayat.tampilkan_riwayat_produk(kode))
 
+def menu_riwayat_terbaru():
+    print("\n=== Riwayat Terbaru (Terbaru ke Terlama) ===")
+    inp = input("Jumlah catatan terbaru yang ingin ditampilkan (N): ").strip()
+
+    if not inp.isdigit() or int(inp) <= 0:
+        print("Error: N harus berupa angka bulat lebih dari 0.")
+        return
+
+    print(riwayat.daftar_riwayat.tampil_terbaru(int(inp)))
+
 # ==========================================
 # MENU UTAMA PROGRAM
 # ==========================================
@@ -90,10 +100,11 @@ def main():
         print("6. Hapus Produk")
         print("7. Tampilkan Semua Riwayat")
         print("8. Tampilkan Riwayat per Produk")
+        print("9. Tampilkan Riwayat Terbaru")
         print("0. Keluar")
         print("="*30)
         
-        pilihan = input("Pilih menu (0-8): ").strip()
+        pilihan = input("Pilih menu (0-9): ").strip()
         
         if pilihan == "1":
             menu_tambah_produk()
@@ -111,6 +122,8 @@ def main():
             menu_tampilkan_riwayat()
         elif pilihan == "8":
             menu_riwayat_per_produk()
+        elif pilihan == "9":
+            menu_riwayat_terbaru()
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break
