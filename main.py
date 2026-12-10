@@ -2,11 +2,6 @@ import produk
 import riwayat
 import undo
 
-# ===========================================================================
-# Array of Struct: seluruh produk disimpan di sini
-# ===========================================================================
-daftar_produk = []
-
 def menu_tambah_produk():
     print("\n=== Tambah Produk Baru ===")
     kode = input("Kode produk   : ")
