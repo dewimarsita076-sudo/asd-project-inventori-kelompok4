@@ -72,7 +72,7 @@ def menu_riwayat_per_produk():
 
 def menu_riwayat_terbaru():
     print("\n=== Riwayat Terbaru (Terbaru ke Terlama) ===")
-    inp = input("Jumlah catatan terbaru yang ingin ditampilkan (masukkan angka): ").strip()
+    inp = input("Masukkan jumlah catatan terbaru yang ingin ditampilkan (masukkan angka): ").strip()
 
     if not inp.isdigit() or int(inp) <= 0:
         print("Error: N harus berupa angka bulat lebih dari 0.")
