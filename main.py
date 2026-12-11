@@ -1,6 +1,7 @@
 import produk
 import riwayat
 import undo
+import antrian
 
 def menu_tambah_produk():
     print("\n=== Tambah Produk Baru ===")
@@ -88,6 +89,59 @@ def menu_undo():
 def menu_lihat_aksi_terakhir():
     print("\n=== Lihat Aksi Terakhir ===")
     print(undo.lihat_aksi_terakhir())
+    
+def menu_masuk_antrian():
+    print("\n=== Masuk Antrean Checkout ===")
+    nama = input("Nama pelanggan : ")
+    error = antrian.periksa_nama(nama)
+    if error:
+        print(error)
+        return
+
+    keranjang = []
+    print("Isi keranjang (ketik 'selesai' pada kode produk untuk mengakhiri)")
+    while True:
+        kode = input("Kode produk    : ").strip()
+        if kode.casefold() == "selesai":
+            break
+        item_produk, error = antrian.periksa_kode_keranjang(keranjang, kode)
+        if error:
+            print(error)
+            continue
+        jumlah_teks = input("Jumlah         : ")
+        jumlah, error = antrian.periksa_jumlah(item_produk, jumlah_teks)
+        if error:
+            print(error)
+            continue
+        keranjang.append({"kode_produk": item_produk["kode_produk"], "jumlah": jumlah})
+        print(f"Ditambahkan ke keranjang: {item_produk['nama']} x {jumlah}")
+
+    _, pesan = antrian.masuk_antrian(nama, keranjang)
+    print(pesan)
+
+def menu_layani_pelanggan():
+    print("\n=== Layani Pelanggan Terdepan ===")
+    status, pesan = antrian.periksa_terdepan()
+    print(pesan)
+    if status != "siap":
+        return
+
+    while True:
+        jawaban = input("Proses checkout pelanggan ini? (y/n): ").strip().lower()
+        if jawaban in ("y", "n"):
+            break
+        print("Jawaban harus y atau n.")
+
+    if jawaban == "y":
+        _, pesan = antrian.proses_checkout()
+        print(pesan)
+    else:
+        print(antrian.pesan_batal())
+
+def menu_lihat_antrian():
+    print("\n=== antrian Checkout ===")
+    print(antrian.lihat_antrian())
+
 
 # ==========================================
 # MENU UTAMA PROGRAM
@@ -108,10 +162,13 @@ def main():
         print("9. Tampilkan Riwayat Terbaru")
         print("10. Menu Undo")
         print("11. Menu Lihat Aksi Terakhir")
+        print("12. Masuk Antrian Checkout")
+        print("13. Layani Pelanggan Terdepan")
+        print("14. Lihat Antrean")
         print("0. Keluar")
         print("="*30)
         
-        pilihan = input("Pilih menu (0-11): ").strip()
+        pilihan = input("Pilih menu (0-14): ").strip()
         
         if pilihan == "1":
             menu_tambah_produk()
@@ -135,6 +192,13 @@ def main():
             menu_undo()
         elif pilihan == "11":
             menu_lihat_aksi_terakhir()
+        elif pilihan == "12":
+            menu_masuk_antrian()
+        elif pilihan == "13":
+            menu_layani_pelanggan()
+        elif pilihan == "14":
+            menu_lihat_antrian()
+
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break
