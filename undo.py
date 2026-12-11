@@ -69,3 +69,138 @@ def rekam_undo(aksi, kode_produk, data_pulih, posisi=None):
         entri["posisi"] = posisi
 
     tumpukan_undo.push(entri)
+
+
+
+# ---------------------------------------------------------------------------
+# U3: Undo aksi terakhir
+# ---------------------------------------------------------------------------
+def cari_index_produk(daftar_produk, kode_produk):
+    """
+    Mencari posisi produk berdasarkan kode.
+    Return index jika ditemukan, atau -1 jika tidak ditemukan.
+    """
+    kode = kode_produk.strip().casefold()
+
+    for index, produk in enumerate(daftar_produk):
+        if produk["kode_produk"].casefold() == kode:
+            return index
+    return -1
+
+
+def undo_terakhir():
+    """
+    Membatalkan satu aksi terakhir berdasarkan prinsip LIFO.
+    Return (status, pesan).
+    """
+
+    # Periksa apakah stack kosong
+    if tumpukan_undo.is_empty():
+        return False, "Tidak ada aksi yang bisa dibatalkan."
+
+    # Lihat aksi paling atas tanpa mengeluarkannya dahulu
+    entri = tumpukan_undo.peek()
+
+    # Import di dalam fungsi untuk menghindari circular import.
+    # produk.py sendiri sudah mengimpor undo.py.
+    import produk
+
+    aksi = entri["aksi"]
+    kode = entri["kode_produk"]
+    data_pulih = entri["data_pulih"]
+
+    # Cari produk berdasarkan kode
+    index = cari_index_produk(produk.daftar_produk, kode)
+
+    # -------------------------------------------------------
+    # Undo TAMBAH: menghapus produk yang sebelumnya ditambahkan
+    # -------------------------------------------------------
+    if aksi == "TAMBAH":
+
+        if index == -1:
+            return False, f"Produk dengan kode '{kode}' tidak ditemukan."
+
+        nama = produk.daftar_produk[index]["nama"]
+
+        produk.daftar_produk.pop(index)
+
+        pesan = (
+            f"Undo berhasil: penambahan produk {nama} dibatalkan."
+        )
+
+    # -------------------------------------------------------
+    # Undo UBAH_STOK: mengembalikan stok ke nilai sebelumnya
+    # -------------------------------------------------------
+    elif aksi == "UBAH_STOK":
+
+        if index == -1:
+            return False, f"Produk dengan kode '{kode}' tidak ditemukan."
+
+        item = produk.daftar_produk[index]
+
+        stok_sekarang = item["stok"]
+        stok_lama = data_pulih
+
+        item["stok"] = stok_lama
+
+        pesan = (
+            f"Undo berhasil: stok produk {item['nama']} "
+            f"dikembalikan dari {stok_sekarang} menjadi {stok_lama}."
+        )
+
+    # -------------------------------------------------------
+    # Undo UBAH_HARGA: mengembalikan harga ke nilai sebelumnya
+    # -------------------------------------------------------
+    elif aksi == "UBAH_HARGA":
+
+        if index == -1:
+            return False, f"Produk dengan kode '{kode}' tidak ditemukan."
+
+        item = produk.daftar_produk[index]
+
+        harga_sekarang = item["harga"]
+        harga_lama = data_pulih
+
+        item["harga"] = harga_lama
+
+        pesan = (
+            f"Undo berhasil: harga produk {item['nama']} "
+            f"dikembalikan dari {produk.format_rupiah(harga_sekarang)} "
+            f"menjadi {produk.format_rupiah(harga_lama)}."
+        )
+
+    # -------------------------------------------------------
+    # Undo HAPUS: mengembalikan produk ke posisi semula
+    # -------------------------------------------------------
+    elif aksi == "HAPUS":
+
+        if not isinstance(data_pulih, dict):
+            return False, "Data produk untuk Undo tidak valid."
+
+        if index != -1:
+            return False, f"Produk dengan kode '{kode}' sudah ada."
+
+        posisi = entri.get("posisi")
+
+        if not isinstance(posisi, int) or posisi < 0:
+            return False, "Posisi produk untuk Undo tidak valid."
+
+        if posisi > len(produk.daftar_produk):
+            return False, "Posisi produk untuk Undo tidak sesuai."
+
+        nama = data_pulih["nama"]
+
+        # Salinan dictionary dimasukkan kembali ke posisi semula
+        produk.daftar_produk.insert(posisi, data_pulih.copy())
+
+        pesan = (
+            f"Undo berhasil: produk {nama} dikembalikan ke daftar."
+        )
+
+    else:
+        return False, f"Aksi Undo tidak dikenal: {aksi}"
+
+    # Keluarkan aksi dari stack setelah Undo berhasil
+    tumpukan_undo.pop()
+
+    return True, pesan
