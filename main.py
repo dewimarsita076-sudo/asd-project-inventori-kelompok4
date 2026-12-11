@@ -111,7 +111,7 @@ def main():
         print("0. Keluar")
         print("="*30)
         
-        pilihan = input("Pilih menu (0-9): ").strip()
+        pilihan = input("Pilih menu (0-11): ").strip()
         
         if pilihan == "1":
             menu_tambah_produk()
