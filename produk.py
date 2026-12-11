@@ -2,13 +2,7 @@
 # Array of Struct: seluruh produk disimpan di sini
 # ===========================================================================
 import riwayat
-<<<<<<< HEAD
 from undo import rekam_undo  # Tahap 3
-=======
-import undo
->>>>>>> origin/develop
-
-
 daftar_produk = []
 
 # ---------------------------------------------------------------------------
@@ -146,7 +140,7 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
     rekam_undo("TAMBAH", kode, "-")  # Tahap 3
 
     # Rekam undo setelah produk berhasil ditambahkan
-    undo.rekam_undo("TAMBAH", kode, "-")
+    rekam_undo("TAMBAH", kode, "-")
 
     return True, f"Produk {nama} berhasil ditambahkan."
 
@@ -224,7 +218,7 @@ def update_stok_produk(kode, stok_baru):
     rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)  # Tahap 3
 
     # Rekam undo setelah stok berhasil diperbarui
-    undo.rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)
+    rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)
 
     return True, f"Stok produk {nama} berhasil diperbarui: {stok_lama} menjadi {stok_baru}"
 
@@ -266,7 +260,7 @@ def update_harga_produk(kode_produk, harga_baru_teks):
     )
 
     # Rekam undo setelah harga berhasil diperbarui
-    undo.rekam_undo("UBAH_HARGA", item["kode_produk"], harga_lama)
+    rekam_undo("UBAH_HARGA", item["kode_produk"], harga_lama)
     
     # 4. Format pesan output sukses
     pesan_sukses = (
@@ -306,6 +300,6 @@ def hapus_produk(kode):
     rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), index)
 
     # Rekam undo setelah produk berhasil dihapus
-    undo.rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), posisi=index)
+    rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), posisi=index)
 
     return True, f"Produk {produk['nama']} berhasil dihapus dari sistem."
