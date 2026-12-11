@@ -198,7 +198,6 @@ def main():
             menu_layani_pelanggan()
         elif pilihan == "14":
             menu_lihat_antrian()
-
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break
