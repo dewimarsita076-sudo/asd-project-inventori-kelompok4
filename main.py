@@ -1,11 +1,7 @@
 import produk
 import riwayat
 import undo
-<<<<<<< HEAD
-
-=======
 import antrian
->>>>>>> origin/develop
 
 def menu_tambah_produk():
     print("\n=== Tambah Produk Baru ===")
@@ -164,15 +160,6 @@ def main():
         print("7. Tampilkan Semua Riwayat")
         print("8. Tampilkan Riwayat per Produk")
         print("9. Tampilkan Riwayat Terbaru")
-<<<<<<< HEAD
-        print("10. Undo Aksi Terakhir")
-        print("11. Lihat Aksi Terakhir")
-        print("0. Keluar")
-        print("="*30)
-
-        pilihan = input("Pilih menu (0-11): ").strip()
-
-=======
         print("10. Menu Undo")
         print("11. Menu Lihat Aksi Terakhir")
         print("12. Masuk Antrian Checkout")
@@ -183,7 +170,6 @@ def main():
         
         pilihan = input("Pilih menu (0-14): ").strip()
         
->>>>>>> origin/develop
         if pilihan == "1":
             menu_tambah_produk()
         elif pilihan == "2":
@@ -203,11 +189,6 @@ def main():
         elif pilihan == "9":
             menu_riwayat_terbaru()
         elif pilihan == "10":
-<<<<<<< HEAD
-            undo.undo_terakhir(produk.daftar_produk)
-        elif pilihan == "11":
-            undo.lihat_aksi_terakhir()
-=======
             menu_undo()
         elif pilihan == "11":
             menu_lihat_aksi_terakhir()
@@ -218,7 +199,6 @@ def main():
         elif pilihan == "14":
             menu_lihat_antrian()
 
->>>>>>> origin/develop
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break

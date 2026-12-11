@@ -264,15 +264,10 @@ def update_harga_produk(kode_produk, harga_baru_teks):
         riwayat.format_angka(harga_lama),  # seragam dengan catatan UNDO
         riwayat.format_angka(harga_baru)
     )
-<<<<<<< HEAD
-    rekam_undo("UBAH_HARGA", item["kode_produk"], harga_lama)  # Tahap 3
-
-=======
 
     # Rekam undo setelah harga berhasil diperbarui
     undo.rekam_undo("UBAH_HARGA", item["kode_produk"], harga_lama)
     
->>>>>>> origin/develop
     # 4. Format pesan output sukses
     pesan_sukses = (
         f"Harga produk {item['nama']} berhasil diperbarui: "
@@ -310,11 +305,7 @@ def hapus_produk(kode):
     # Tahap 3: index = posisi semula
     rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), index)
 
-<<<<<<< HEAD
-    return True, f"Produk {produk['nama']} berhasil dihapus dari sistem."
-=======
     # Rekam undo setelah produk berhasil dihapus
     undo.rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), posisi=index)
 
     return True, f"Produk {produk['nama']} berhasil dihapus dari sistem."
->>>>>>> origin/develop
