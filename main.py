@@ -1,10 +1,7 @@
 import produk
 import riwayat
+import undo
 
-# ===========================================================================
-# Array of Struct: seluruh produk disimpan di sini
-# ===========================================================================
-daftar_produk = []
 
 def menu_tambah_produk():
     print("\n=== Tambah Produk Baru ===")
@@ -19,13 +16,13 @@ def menu_tambah_produk():
 def menu_tampilkan_semua():
     print("\n=== Daftar Semua Produk ===")
     print(produk.tampilkan_semua_produk())
-    
+
 def menu_cari_produk():
     print("\n=== Cari Produk ===")
     print("1. Berdasarkan kode (exact match)")
     print("2. Berdasarkan nama (partial match)")
     mode = input("Pilih mode pencarian (1/2): ").strip()
-    
+
     if mode == "1":
         kode = input("Masukkan kode produk: ")
         print(produk.cari_by_kode(kode))
@@ -48,16 +45,16 @@ def menu_update_harga():
     harga_baru = input("Harga baru (Rp) : ")
     _, pesan = produk.update_harga_produk(kode, harga_baru)
     print(pesan)
-    
+
 def menu_hapus_produk():
     print("\n=== Hapus Produk ===")
     kode = input("Kode produk yang akan dihapus: ")
     nama = produk.ambil_nama_produk(kode)
-    
+
     if nama is None:
         print(f"Produk dengan kode '{kode.strip()}' tidak ditemukan.")
         return
-    
+
     konfirmasi = input(f"Yakin ingin menghapus produk '{nama}'? (y/n): ").strip().lower()
     if konfirmasi == "y":
         _, pesan = produk.hapus_produk(kode)
@@ -101,11 +98,13 @@ def main():
         print("7. Tampilkan Semua Riwayat")
         print("8. Tampilkan Riwayat per Produk")
         print("9. Tampilkan Riwayat Terbaru")
+        print("10. Undo Aksi Terakhir")
+        print("11. Lihat Aksi Terakhir")
         print("0. Keluar")
         print("="*30)
-        
-        pilihan = input("Pilih menu (0-9): ").strip()
-        
+
+        pilihan = input("Pilih menu (0-11): ").strip()
+
         if pilihan == "1":
             menu_tambah_produk()
         elif pilihan == "2":
@@ -124,6 +123,10 @@ def main():
             menu_riwayat_per_produk()
         elif pilihan == "9":
             menu_riwayat_terbaru()
+        elif pilihan == "10":
+            undo.undo_terakhir(produk.daftar_produk)
+        elif pilihan == "11":
+            undo.lihat_aksi_terakhir()
         elif pilihan == "0":
             print("Terima kasih! Program selesai.")
             break

@@ -2,9 +2,7 @@
 # Array of Struct: seluruh produk disimpan di sini
 # ===========================================================================
 import riwayat
-
-
-import riwayat
+from undo import rekam_undo  # Tahap 3
 
 
 daftar_produk = []
@@ -107,7 +105,7 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
     kode = kode_produk.strip()
     nama = nama.strip()
     kategori = kategori.strip()
-    
+
     if not kode:
         return False, "Kode produk tidak boleh kosong"
 
@@ -117,14 +115,14 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
         return False, "Nama produk tidak boleh kosong"
     if not kategori:
         return False, "Kategori tidak boleh kosong"
-    
+
     harga, error = parse_harga(harga)
     if error:
         return False, error
     stok, error = parse_stok(stok)
     if error:
         return False, error
-    
+
     daftar_produk.append({
         "kode_produk": kode,
         "nama": nama,
@@ -141,6 +139,7 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
         "-",
         riwayat.ringkasan_produk(stok, harga)
     )
+    rekam_undo("TAMBAH", kode, "-")  # Tahap 3
 
     return True, f"Produk {nama} berhasil ditambahkan."
 
@@ -161,25 +160,25 @@ def cari_by_kode(kode):
     kode = kode.strip()
     if not kode:
         return "Kata kunci tidak boleh kosong."
-    
+
     index = cari_index_by_kode(kode)
     if index == -1:
         return f"Produk dengan kode '{kode}' tidak ditemukan."
-        
+
     return "Ditemukan 1 produk:\n" + buat_tabel([daftar_produk[index]])
- 
- 
+
+
 def cari_by_nama(kata_kunci):
     """Cari semua produk yang namanya mengandung kata kunci (partial match)."""
     kata_kunci = kata_kunci.strip()
     if not kata_kunci:
         return "Kata kunci tidak boleh kosong."
-        
+
     hasil = [p for p in daftar_produk if kata_kunci.casefold() in p["nama"].casefold()]
-    
+
     if not hasil:
         return f"Produk dengan nama '{kata_kunci}' tidak ditemukan."
-        
+
     return f"Ditemukan {len(hasil)} produk:\n" + buat_tabel(hasil)
 
 # ---------------------------------------------------------------------------
@@ -210,11 +209,12 @@ def update_stok_produk(kode, stok_baru):
     # Catat riwayat setelah stok berhasil diperbarui
     riwayat.catat_riwayat(
         "UBAH_STOK",
-        kode,
+        produk["kode_produk"],  # kode asli, bukan ketikan operator
         nama,
         str(stok_lama),
         str(stok_baru)
     )
+    rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)  # Tahap 3
 
     return True, f"Stok produk {nama} berhasil diperbarui: {stok_lama} menjadi {stok_baru}"
 
@@ -227,20 +227,20 @@ def update_harga_produk(kode_produk, harga_baru_teks):
     Return (status_sukses, pesan).
     """
     kode = kode_produk.strip()
-    
+
     if not kode:
         return False, "Kode produk tidak boleh kosong"
-        
+
     # 1. Validasi keberadaan kode produk
     index = cari_index_by_kode(kode)
     if index == -1:
         return False, f"Produk dengan kode '{kode}' tidak ditemukan."
-    
+
     # 2. Validasi input harga baru
     harga_baru, error = parse_harga(harga_baru_teks)
     if error:
         return False, error
-    
+
     # 3. Simpan harga lama lalu perbarui ke harga baru
     item = daftar_produk[index]
     harga_lama = item["harga"]
@@ -249,12 +249,13 @@ def update_harga_produk(kode_produk, harga_baru_teks):
     # Catat riwayat setelah harga berhasil diperbarui
     riwayat.catat_riwayat(
         "UBAH_HARGA",
-        kode,
+        item["kode_produk"],
         item["nama"],
-        format_rupiah(harga_lama),
-        format_rupiah(harga_baru)
+        riwayat.format_angka(harga_lama),  # seragam dengan catatan UNDO
+        riwayat.format_angka(harga_baru)
     )
-    
+    rekam_undo("UBAH_HARGA", item["kode_produk"], harga_lama)  # Tahap 3
+
     # 4. Format pesan output sukses
     pesan_sukses = (
         f"Harga produk {item['nama']} berhasil diperbarui: "
@@ -289,5 +290,7 @@ def hapus_produk(kode):
         riwayat.ringkasan_produk(produk["stok"], produk["harga"]),
         "-"
     )
+    # Tahap 3: index = posisi semula
+    rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), index)
 
     return True, f"Produk {produk['nama']} berhasil dihapus dari sistem."
