@@ -16,13 +16,13 @@ def menu_tambah_produk():
 def menu_tampilkan_semua():
     print("\n=== Daftar Semua Produk ===")
     print(produk.tampilkan_semua_produk())
-    
+
 def menu_cari_produk():
     print("\n=== Cari Produk ===")
     print("1. Berdasarkan kode (exact match)")
     print("2. Berdasarkan nama (partial match)")
     mode = input("Pilih mode pencarian (1/2): ").strip()
-    
+
     if mode == "1":
         kode = input("Masukkan kode produk: ")
         print(produk.cari_by_kode(kode))
@@ -45,16 +45,16 @@ def menu_update_harga():
     harga_baru = input("Harga baru (Rp) : ")
     _, pesan = produk.update_harga_produk(kode, harga_baru)
     print(pesan)
-    
+
 def menu_hapus_produk():
     print("\n=== Hapus Produk ===")
     kode = input("Kode produk yang akan dihapus: ")
     nama = produk.ambil_nama_produk(kode)
-    
+
     if nama is None:
         print(f"Produk dengan kode '{kode.strip()}' tidak ditemukan.")
         return
-    
+
     konfirmasi = input(f"Yakin ingin menghapus produk '{nama}'? (y/n): ").strip().lower()
     if konfirmasi == "y":
         _, pesan = produk.hapus_produk(kode)

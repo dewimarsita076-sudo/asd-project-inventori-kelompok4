@@ -2,7 +2,7 @@
 # riwayat.py - Modul riwayat transaksi (Tahap 2: Linked List)
 #
 # Struktur data:
-# - Satu catatan riwayat = dict (7 atribut wajib)
+# - Satu catatan riwayat = dict (7 atribut Tahap 2 + aksi_dibatalkan)
 # - Satu dict disimpan sebagai data di dalam satu Node
 # - Seluruh catatan dirangkai dengan Doubly Linked List (prev & next) yang
 #   punya pointer head dan tail. Tidak memakai list/deque/dict bawaan
@@ -10,7 +10,8 @@
 # ===========================================================================
 from datetime import datetime  # bagian dari Python standar
 
-AKSI_VALID = ("TAMBAH", "UBAH_STOK", "UBAH_HARGA", "HAPUS")
+AKSI_BISA_DIBATALKAN = ("TAMBAH", "UBAH_STOK", "UBAH_HARGA", "HAPUS")  # U4
+AKSI_VALID = AKSI_BISA_DIBATALKAN + ("UNDO",)                          # U4
 
 
 # ---------------------------------------------------------------------------
@@ -69,59 +70,10 @@ class DoublyLinkedList:
             yield sekarang
             sekarang = sekarang.prev
 
-    # -----------------------------------------------------------------------
-    # R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
-    # -----------------------------------------------------------------------
-    def tampil_terbaru(self, n):
-        """
-        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
-        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
-        Return string tabel, atau pesan error/kosong.
-        """
-        if self.kosong():
-            return "Belum ada riwayat transaksi."
-
-        # Validasi N: harus bilangan bulat lebih dari 0
-        if not isinstance(n, int) or n <= 0:
-            return "Error: N harus berupa angka bulat lebih dari 0."
-
-        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
-        batas = min(n, self.jumlah)
-
-        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
-        def iterator_terbatas():
-            dihitung = 0
-            for node in self.mundur():
-                if dihitung >= batas:
-                    break
-                yield node
-                dihitung += 1
-
-        tabel = buat_tabel_riwayat(iterator_terbatas)
-        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
-
-    def hitung_per_aksi(self):
-        """Hitung jumlah catatan per aksi lewat satu traversal.
-        Return (tambah, ubah_stok, ubah_harga, hapus)."""
-        tambah = ubah_stok = ubah_harga = hapus = 0
-        for node in self.maju():
-            aksi = node.data["aksi"]
-            if aksi == "TAMBAH":
-                tambah += 1
-            elif aksi == "UBAH_STOK":
-                ubah_stok += 1
-            elif aksi == "UBAH_HARGA":
-                ubah_harga += 1
-            elif aksi == "HAPUS":
-                hapus += 1
-        return tambah, ubah_stok, ubah_harga, hapus
-
-
-# Satu linked list untuk seluruh riwayat selama program berjalan
-daftar_riwayat = DoublyLinkedList()
+    
 
 # ---------------------------------------------------------------------------
-# R1: Catat riwayat otomatis (satu fungsi, dipanggil dari F1, F4, F5, F6)
+# R1: Catat riwayat otomatis (dipanggil dari F1, F4, F5, F6, dan Undo)
 # ---------------------------------------------------------------------------
 def format_angka(nilai):
     """15000.0 -> '15000', 8500.5 -> '8500.5', 50 -> '50' (untuk isi riwayat)."""
@@ -135,11 +87,14 @@ def ringkasan_produk(stok, harga):
     return f"stok={format_angka(stok)}; harga={format_angka(harga)}"
 
 
-def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru):
+def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru,
+                  aksi_dibatalkan="-"):                          # U4
     """Tambahkan satu catatan riwayat di akhir linked list.
     Dipanggil hanya setelah aksi produk berhasil."""
     if aksi not in AKSI_VALID:
         raise ValueError(f"Aksi riwayat tidak dikenal: {aksi}")
+    if aksi == "UNDO" and aksi_dibatalkan not in AKSI_BISA_DIBATALKAN:   # U4
+        raise ValueError(f"Aksi yang dibatalkan tidak dikenal: {aksi_dibatalkan}")
 
     catatan = {
         "no_urut": daftar_riwayat.nomor_urut_baru(),
@@ -149,6 +104,7 @@ def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru):
         "nilai_lama": nilai_lama,
         "nilai_baru": nilai_baru,
         "waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "aksi_dibatalkan": aksi_dibatalkan,                      # U4
     }
     daftar_riwayat.insert_akhir(catatan)
 
@@ -157,11 +113,14 @@ def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru):
 # Fungsi bantu membuat tabel riwayat (Traversal langsung tanpa salin ke list)
 # ---------------------------------------------------------------------------
 def _ekstrak_kolom(catatan):
-    """Ambil 7 nilai atribut catatan dalam urutan kolom tabel."""
+    """Ambil 7 nilai kolom tabel dari satu catatan."""
+    aksi = catatan["aksi"]                                       # U4
+    if aksi == "UNDO":                                           # U4
+        aksi = f"UNDO ({catatan['aksi_dibatalkan']})"            # U4
     return (
         str(catatan["no_urut"]),
         catatan["waktu"],
-        catatan["aksi"],
+        aksi,                                                    # U4
         catatan["kode_produk"],
         catatan["nama_produk"],
         catatan["nilai_lama"],
@@ -221,10 +180,11 @@ def tampilkan_semua_riwayat():
         return "Belum ada riwayat transaksi."
 
     tabel = buat_tabel_riwayat(daftar_riwayat.maju)
-    tambah, ubah_stok, ubah_harga, hapus = daftar_riwayat.hitung_per_aksi()
+    tambah, ubah_stok, ubah_harga, hapus, undo = daftar_riwayat.hitung_per_aksi()  # U4
     ringkasan = (
         f"Ringkasan : TAMBAH: {tambah} | UBAH_STOK: {ubah_stok} | "
-        f"UBAH_HARGA: {ubah_harga} | HAPUS: {hapus} | Total: {daftar_riwayat.jumlah}"
+        f"UBAH_HARGA: {ubah_harga} | HAPUS: {hapus} | UNDO: {undo} | "             # U4
+        f"Total: {daftar_riwayat.jumlah}"
     )
     return f"{tabel}\n{ringkasan}"
 
@@ -279,3 +239,56 @@ def tampilkan_riwayat_produk(kode_produk):
         f"Menampilkan {jumlah} riwayat untuk produk {kode}.\n"
         f"{tabel}"
     )
+
+# -----------------------------------------------------------------------
+    # R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
+    # -----------------------------------------------------------------------
+    def tampil_terbaru(self, n):
+        """
+        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
+        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
+        Return string tabel, atau pesan error/kosong.
+        """
+        if self.kosong():
+            return "Belum ada riwayat transaksi."
+
+        # Validasi N: harus bilangan bulat lebih dari 0
+        if not isinstance(n, int) or n <= 0:
+            return "Error: N harus berupa angka bulat lebih dari 0."
+
+        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
+        batas = min(n, self.jumlah)
+
+        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
+        def iterator_terbatas():
+            dihitung = 0
+            for node in self.mundur():
+                if dihitung >= batas:
+                    break
+                yield node
+                dihitung += 1
+
+        tabel = buat_tabel_riwayat(iterator_terbatas)
+        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
+
+    def hitung_per_aksi(self):
+        """Hitung jumlah catatan per aksi lewat satu traversal.
+        Return (tambah, ubah_stok, ubah_harga, hapus, undo)."""
+        tambah = ubah_stok = ubah_harga = hapus = undo = 0       # U4
+        for node in self.maju():
+            aksi = node.data["aksi"]
+            if aksi == "TAMBAH":
+                tambah += 1
+            elif aksi == "UBAH_STOK":
+                ubah_stok += 1
+            elif aksi == "UBAH_HARGA":
+                ubah_harga += 1
+            elif aksi == "HAPUS":
+                hapus += 1
+            elif aksi == "UNDO":                                 # U4
+                undo += 1
+        return tambah, ubah_stok, ubah_harga, hapus, undo        # U4
+
+
+# Satu linked list untuk seluruh riwayat selama program berjalan
+daftar_riwayat = DoublyLinkedList()
