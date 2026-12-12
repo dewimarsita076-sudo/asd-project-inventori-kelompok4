@@ -71,7 +71,6 @@ def rekam_undo(aksi, kode_produk, data_pulih, posisi=None):
     tumpukan_undo.push(entri)
 
 
-
 # ---------------------------------------------------------------------------
 # U3: Undo aksi terakhir
 # ---------------------------------------------------------------------------
@@ -120,9 +119,9 @@ def undo_terakhir():
         if index == -1:
             return False, f"Produk dengan kode '{kode}' tidak ditemukan."
 
-        nama = produk.daftar_produk[index]["nama"]
-
-        produk.daftar_produk.pop(index)
+        item_dihapus = produk.daftar_produk.pop(index)
+        nama = item_dihapus["nama"]
+        nilai_sebelum = item_dihapus
 
         pesan = (
             f"Undo berhasil: penambahan produk {nama} dibatalkan."
@@ -137,14 +136,16 @@ def undo_terakhir():
             return False, f"Produk dengan kode '{kode}' tidak ditemukan."
 
         item = produk.daftar_produk[index]
+        nama = item["nama"]
 
         stok_sekarang = item["stok"]
         stok_lama = data_pulih
 
         item["stok"] = stok_lama
+        nilai_sebelum = stok_sekarang
 
         pesan = (
-            f"Undo berhasil: stok produk {item['nama']} "
+            f"Undo berhasil: stok produk {nama} "
             f"dikembalikan dari {stok_sekarang} menjadi {stok_lama}."
         )
 
@@ -157,14 +158,16 @@ def undo_terakhir():
             return False, f"Produk dengan kode '{kode}' tidak ditemukan."
 
         item = produk.daftar_produk[index]
+        nama = item["nama"]
 
         harga_sekarang = item["harga"]
         harga_lama = data_pulih
 
         item["harga"] = harga_lama
+        nilai_sebelum = harga_sekarang
 
         pesan = (
-            f"Undo berhasil: harga produk {item['nama']} "
+            f"Undo berhasil: harga produk {nama} "
             f"dikembalikan dari {produk.format_rupiah(harga_sekarang)} "
             f"menjadi {produk.format_rupiah(harga_lama)}."
         )
@@ -189,6 +192,7 @@ def undo_terakhir():
             return False, "Posisi produk untuk Undo tidak sesuai."
 
         nama = data_pulih["nama"]
+        nilai_sebelum = None
 
         # Salinan dictionary dimasukkan kembali ke posisi semula
         produk.daftar_produk.insert(posisi, data_pulih.copy())
@@ -200,33 +204,29 @@ def undo_terakhir():
     else:
         return False, f"Aksi Undo tidak dikenal: {aksi}"
 
+    # Panggil U4 untuk mencatat riwayat Undo setelah pembatalan berhasil
+    catat_riwayat_undo(aksi, kode, nama, nilai_sebelum, data_pulih)
+
     # Keluarkan aksi dari stack setelah Undo berhasil
     tumpukan_undo.pop()
 
     return True, pesan
 
+
 # ---------------------------------------------------------------------------
 # U4: Catat riwayat undo (dipanggil otomatis oleh undo_terakhir)
 # ---------------------------------------------------------------------------
-def catat_riwayat_undo(aksi, kode, data_pulih, pesan=""):
+def catat_riwayat_undo(aksi, kode, nama, nilai_sebelum, data_pulih):
     """Mencatat satu entri ke modul riwayat setiap kali Undo berhasil."""
-    import produk
-
-    index = cari_index_produk(produk.daftar_produk, kode)
-    if index != -1:
-        item = produk.daftar_produk[index]
-        nama = item["nama"]
-    elif isinstance(data_pulih, dict):
-        nama = data_pulih.get("nama", "-")
-    else:
-        nama = "-"
-
-    if aksi == "TAMBAH":
-        lama, baru = "Ada", "-"
+    if aksi == "TAMBAH" and isinstance(nilai_sebelum, dict):
+        lama = riwayat.ringkasan_produk(nilai_sebelum["stok"], nilai_sebelum["harga"])
+        baru = "-"
     elif aksi == "UBAH_STOK":
-        lama, baru = "-", str(data_pulih)
+        lama = str(nilai_sebelum)
+        baru = str(data_pulih)
     elif aksi == "UBAH_HARGA":
-        lama, baru = "-", riwayat.format_angka(data_pulih)
+        lama = riwayat.format_angka(nilai_sebelum)
+        baru = riwayat.format_angka(data_pulih)
     elif aksi == "HAPUS" and isinstance(data_pulih, dict):
         lama = "-"
         baru = riwayat.ringkasan_produk(data_pulih["stok"], data_pulih["harga"])
@@ -235,13 +235,13 @@ def catat_riwayat_undo(aksi, kode, data_pulih, pesan=""):
 
     riwayat.catat_riwayat("UNDO", kode, nama, lama, baru, aksi_dibatalkan=aksi)
 
-    # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
 # U5: Lihat aksi terakhir tanpa membatalkannya
 # ---------------------------------------------------------------------------
 def lihat_aksi_terakhir():
     if tumpukan_undo.is_empty():
-        print("Tidak ada aksi yang bisa dibatalkan.")
-        return
+        return "Tidak ada aksi yang bisa dibatalkan."
 
     entri = tumpukan_undo.peek()
     teks = f"Aksi terakhir: {entri['aksi']} produk {entri['kode_produk']}"
@@ -250,5 +250,4 @@ def lihat_aksi_terakhir():
     elif entri["aksi"] == "UBAH_HARGA":
         teks += f" (harga lama: Rp {riwayat.format_angka(entri['data_pulih'])})"
 
-    print(f"Aksi yang bisa dibatalkan: {tumpukan_undo.size()}")
-    print(teks)
+    return f"Aksi yang bisa dibatalkan: {tumpukan_undo.size()}\n{teks}"

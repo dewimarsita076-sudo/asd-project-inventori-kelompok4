@@ -61,3 +61,97 @@ antrean_checkout = Queue()
 # Nomor antrean berikutnya: naik hanya jika pelanggan berhasil masuk,
 # dan tidak pernah dipakai ulang walau antrean sudah kosong.
 _nomor_berikutnya = 1
+
+
+# ---------------------------------------------------------------------------
+# Q2: Masuk Antrean
+# ---------------------------------------------------------------------------
+def periksa_nama(nama):
+    """Validasi nama pelanggan: tidak boleh kosong dan harus mengandung huruf.
+    Return pesan error (str) jika tidak valid, atau None jika valid."""
+    if not isinstance(nama, str) or not nama.strip():
+        return "Nama pelanggan tidak boleh kosong."
+
+    nama_bersih = nama.strip()
+    if not any(karakter.isalpha() for karakter in nama_bersih):
+        return "Nama pelanggan tidak boleh hanya berupa angka (harus mengandung huruf)."
+
+    return None
+
+
+def periksa_kode_keranjang(keranjang, kode):
+    """Validasi kode produk untuk dimasukkan ke keranjang:
+    1. Kode harus ditemukan di daftar_produk.
+    2. Produk yang sama tidak boleh dimasukkan dua kali dalam satu keranjang.
+    Return (item_produk, None) jika valid, atau (None, pesan_error) jika gagal."""
+    kode_bersih = kode.strip()
+    if not kode_bersih:
+        return None, f"Produk dengan kode '{kode_bersih}' tidak ditemukan."
+
+    index = produk.cari_index_by_kode(kode_bersih)
+    if index == -1:
+        return None, f"Produk dengan kode '{kode_bersih}' tidak ditemukan."
+
+    item_produk = produk.daftar_produk[index]
+
+    for item in keranjang:
+        if item["kode_produk"].casefold() == item_produk["kode_produk"].casefold():
+            return None, f"Produk {item_produk['nama']} sudah ada di keranjang."
+
+    return item_produk, None
+
+
+def periksa_jumlah(item_produk, jumlah_teks):
+    """Validasi jumlah beli: harus bilangan bulat > 0 dan tidak melebihi stok saat ini.
+    Return (jumlah_int, None) jika valid, atau (None, pesan_error) jika gagal."""
+    try:
+        jumlah = int(str(jumlah_teks).strip())
+    except ValueError:
+        return None, "Jumlah harus berupa angka bulat lebih dari 0."
+
+    if jumlah <= 0:
+        return None, "Jumlah harus berupa angka bulat lebih dari 0."
+
+    if jumlah > item_produk["stok"]:
+        return None, f"Stok produk {item_produk['nama']} tidak cukup (tersedia: {item_produk['stok']})."
+
+    return jumlah, None
+
+
+def masuk_antrian(nama, keranjang):
+    """Daftarkan pelanggan beserta keranjangnya ke antrean_checkout (FIFO).
+    Return (status_sukses, pesan)."""
+    global _nomor_berikutnya
+
+    error_nama = periksa_nama(nama)
+    if error_nama:
+        return False, error_nama
+
+    if not keranjang:
+        return False, "Keranjang tidak boleh kosong. Tambahkan minimal 1 produk."
+
+    no_antrean = _nomor_berikutnya
+    _nomor_berikutnya += 1
+
+    nama_bersih = nama.strip()
+    keranjang_bersih = [
+        {
+            "kode_produk": item["kode_produk"],
+            "jumlah": int(item["jumlah"]),
+        }
+        for item in keranjang
+    ]
+
+    pelanggan = {
+        "no_antrean": no_antrean,
+        "nama_pelanggan": nama_bersih,
+        "keranjang": keranjang_bersih,
+    }
+
+    antrean_checkout.enqueue(pelanggan)
+    posisi = antrean_checkout.size()
+
+    return (
+        True,
+        f"Pelanggan {nama_bersih} masuk antrean dengan nomor {no_antrean}. Posisi antrean: {posisi}.",
+    )
