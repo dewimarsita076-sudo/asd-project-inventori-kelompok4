@@ -69,8 +69,62 @@ class DoublyLinkedList:
         while sekarang is not None:
             yield sekarang
             sekarang = sekarang.prev
+            
+# -----------------------------------------------------------------------
+# R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
+# -----------------------------------------------------------------------
+    def tampil_terbaru(self, n):
+        """
+        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
+        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
+        Return string tabel, atau pesan error/kosong.
+        """
+        if self.kosong():
+            return "Belum ada riwayat transaksi."
 
+        # Validasi N: harus bilangan bulat lebih dari 0
+        if not isinstance(n, int) or n <= 0:
+            return "Error: N harus berupa angka bulat lebih dari 0."
+
+        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
+        batas = min(n, self.jumlah)
+
+        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
+        def iterator_terbatas():
+            dihitung = 0
+            for node in self.mundur():
+                if dihitung >= batas:
+                    break
+                yield node
+                dihitung += 1
+
+        tabel = buat_tabel_riwayat(iterator_terbatas)
+        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
     
+    # -----------------------------------------------------------------------
+    # Ringkasan jumlah catatan per aksi (dipakai R2)
+    # -----------------------------------------------------------------------
+    def hitung_per_aksi(self):
+        """Hitung jumlah catatan per aksi lewat satu traversal.
+        Return (tambah, ubah_stok, ubah_harga, hapus, undo)."""
+        tambah = ubah_stok = ubah_harga = hapus = undo = 0       # U4
+        for node in self.maju():
+            aksi = node.data["aksi"]
+            if aksi == "TAMBAH":
+                tambah += 1
+            elif aksi == "UBAH_STOK":
+                ubah_stok += 1
+            elif aksi == "UBAH_HARGA":
+                ubah_harga += 1
+            elif aksi == "HAPUS":
+                hapus += 1
+            elif aksi == "UNDO":                                 # U4
+                undo += 1
+        return tambah, ubah_stok, ubah_harga, hapus, undo        # U4
+
+
+# Satu linked list untuk seluruh riwayat selama program berjalan
+daftar_riwayat = DoublyLinkedList()
 
 # ---------------------------------------------------------------------------
 # R1: Catat riwayat otomatis (dipanggil dari F1, F4, F5, F6, dan Undo)
@@ -239,56 +293,3 @@ def tampilkan_riwayat_produk(kode_produk):
         f"Menampilkan {jumlah} riwayat untuk produk {kode}.\n"
         f"{tabel}"
     )
-
-# -----------------------------------------------------------------------
-    # R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
-    # -----------------------------------------------------------------------
-    def tampil_terbaru(self, n):
-        """
-        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
-        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
-        Return string tabel, atau pesan error/kosong.
-        """
-        if self.kosong():
-            return "Belum ada riwayat transaksi."
-
-        # Validasi N: harus bilangan bulat lebih dari 0
-        if not isinstance(n, int) or n <= 0:
-            return "Error: N harus berupa angka bulat lebih dari 0."
-
-        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
-        batas = min(n, self.jumlah)
-
-        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
-        def iterator_terbatas():
-            dihitung = 0
-            for node in self.mundur():
-                if dihitung >= batas:
-                    break
-                yield node
-                dihitung += 1
-
-        tabel = buat_tabel_riwayat(iterator_terbatas)
-        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
-
-    def hitung_per_aksi(self):
-        """Hitung jumlah catatan per aksi lewat satu traversal.
-        Return (tambah, ubah_stok, ubah_harga, hapus, undo)."""
-        tambah = ubah_stok = ubah_harga = hapus = undo = 0       # U4
-        for node in self.maju():
-            aksi = node.data["aksi"]
-            if aksi == "TAMBAH":
-                tambah += 1
-            elif aksi == "UBAH_STOK":
-                ubah_stok += 1
-            elif aksi == "UBAH_HARGA":
-                ubah_harga += 1
-            elif aksi == "HAPUS":
-                hapus += 1
-            elif aksi == "UNDO":                                 # U4
-                undo += 1
-        return tambah, ubah_stok, ubah_harga, hapus, undo        # U4
-
-
-# Satu linked list untuk seluruh riwayat selama program berjalan
-daftar_riwayat = DoublyLinkedList()
