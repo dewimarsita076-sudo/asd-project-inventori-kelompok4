@@ -155,3 +155,222 @@ def masuk_antrian(nama, keranjang):
         True,
         f"Pelanggan {nama_bersih} masuk antrean dengan nomor {no_antrean}. Posisi antrean: {posisi}.",
     )
+
+
+# ===========================================================================
+# Q3: Layani Pelanggan Terdepan
+# ===========================================================================
+
+def _siapkan_checkout(pelanggan):
+    """
+    Memeriksa seluruh produk dalam keranjang sebelum stok dikurangi.
+
+    Return:
+    ((rincian, total), None) jika valid.
+    (None, pesan_error) jika gagal.
+    """
+
+    rincian = []
+    total = 0
+
+    if not pelanggan["keranjang"]:
+        return None, "Keranjang pelanggan kosong."
+
+    # PUTARAN 1: Validasi semua produk tanpa mengubah stok.
+    for item in pelanggan["keranjang"]:
+
+        kode = item["kode_produk"]
+        jumlah = item["jumlah"]
+
+        # Cari produk berdasarkan kode
+        index = produk.cari_index_by_kode(kode)
+
+        if index == -1:
+            return None, f"produk {kode} sudah tidak ada"
+
+        item_produk = produk.daftar_produk[index]
+
+        stok_sekarang = item_produk["stok"]
+
+        # Validasi stok
+        if jumlah > stok_sekarang:
+            return None, (
+                f"stok {item_produk['nama']} tidak cukup "
+                f"(diminta {jumlah}, tersedia {stok_sekarang})"
+            )
+
+        # Ambil harga terbaru ketika checkout
+        harga = item_produk["harga"]
+        subtotal = harga * jumlah
+
+        rincian.append({
+            "kode_produk": item_produk["kode_produk"],
+            "nama": item_produk["nama"],
+            "jumlah": jumlah,
+            "harga": harga,
+            "subtotal": subtotal,
+            "stok_lama": stok_sekarang
+        })
+
+        total += subtotal
+
+    return (rincian, total), None
+
+
+def _buat_tampilan_checkout(pelanggan, rincian, total):
+    """
+    Membuat tabel rincian belanja sebelum konfirmasi.
+    """
+
+    header = ("Produk", "Jumlah", "Harga Satuan", "Subtotal")
+
+    baris = []
+
+    for item in rincian:
+        baris.append((
+            item["nama"],
+            str(item["jumlah"]),
+            produk.format_rupiah(item["harga"]),
+            produk.format_rupiah(item["subtotal"])
+        ))
+
+    # Menentukan lebar kolom
+    lebar = [
+        max(len(header[i]), *(len(b[i]) for b in baris))
+        for i in range(len(header))
+    ]
+
+    def format_baris(isi):
+        return " | ".join((
+            isi[0].ljust(lebar[0]),
+            isi[1].rjust(lebar[1]),
+            isi[2].rjust(lebar[2]),
+            isi[3].rjust(lebar[3])
+        ))
+
+    garis = "-+-".join("-" * panjang for panjang in lebar)
+
+    hasil = [
+        f"Nomor Antrean : {pelanggan['no_antrean']}",
+        f"Nama Pelanggan: {pelanggan['nama_pelanggan']}",
+        "",
+        format_baris(header),
+        garis
+    ]
+
+    for isi in baris:
+        hasil.append(format_baris(isi))
+
+    hasil.extend([
+        garis,
+        f"Total Belanja: {produk.format_rupiah(total)}"
+    ])
+
+    return "\n".join(hasil)
+
+
+def periksa_terdepan():
+    """
+    Mengambil pelanggan terdepan menggunakan front(),
+    memeriksa keranjang, dan menampilkan rincian belanja.
+
+    Return:
+    ("siap", tampilan) jika semua valid.
+    ("gagal", pesan) jika validasi gagal.
+    ("kosong", pesan) jika antrean kosong.
+    """
+
+    # Ambil pelanggan tanpa mengeluarkannya dari antrean
+    pelanggan = antrean_checkout.front()
+
+    if pelanggan is None:
+        return "kosong", "Tidak ada pelanggan dalam antrean."
+
+    # Validasi seluruh keranjang
+    hasil, error = _siapkan_checkout(pelanggan)
+
+    if error:
+        # Pelanggan gagal divalidasi, keluarkan dari antrean
+        antrean_checkout.dequeue()
+
+        return "gagal", (
+            f"Pelanggan {pelanggan['nama_pelanggan']} "
+            f"(no. {pelanggan['no_antrean']}) tidak dapat dilayani: "
+            f"{error}. Pelanggan dikeluarkan dari antrean."
+        )
+
+    rincian, total = hasil
+
+    tampilan = _buat_tampilan_checkout(
+        pelanggan, rincian, total
+    )
+
+    return "siap", tampilan
+
+
+
+def proses_checkout():
+    """
+    Memproses checkout setelah operator menjawab y.
+
+    Tidak mencatat riwayat CHECKOUT dan tidak mengosongkan
+    Stack Undo karena keduanya merupakan pekerjaan Q4 dan Q5.
+    """
+
+    pelanggan = antrean_checkout.front()
+
+    if pelanggan is None:
+        return False, "Tidak ada pelanggan dalam antrean."
+
+    # Validasi ulang sebelum mengurangi stok
+    hasil, error = _siapkan_checkout(pelanggan)
+
+    if error:
+        antrean_checkout.dequeue()
+
+        return False, (
+            f"Pelanggan {pelanggan['nama_pelanggan']} "
+            f"(no. {pelanggan['no_antrean']}) tidak dapat dilayani: "
+            f"{error}. Pelanggan dikeluarkan dari antrean."
+        )
+
+    rincian, total = hasil
+
+    # PUTARAN 2: Kurangi stok setelah seluruh produk tervalidasi.
+    for item in rincian:
+
+        index = produk.cari_index_by_kode(item["kode_produk"])
+
+        if index == -1:
+            return False, (
+                f"Checkout gagal: produk {item['kode_produk']} "
+                "tidak ditemukan."
+            )
+
+        produk.daftar_produk[index]["stok"] -= item["jumlah"]
+
+    # Keluarkan pelanggan setelah checkout berhasil
+    antrean_checkout.dequeue()
+
+    return True, (
+        f"Checkout berhasil: pelanggan {pelanggan['nama_pelanggan']} "
+        f"(no. {pelanggan['no_antrean']}) dilayani. "
+        f"Total {produk.format_rupiah(total)}."
+    )
+
+def pesan_batal():
+    """
+    Menangani pembatalan pelayanan.
+    Pelanggan tetap berada di posisi terdepan.
+    """
+
+    pelanggan = antrean_checkout.front()
+
+    if pelanggan is None:
+        return "Pelayanan dibatalkan."
+
+    return (
+        f"Pelayanan dibatalkan. Pelanggan "
+        f"{pelanggan['nama_pelanggan']} tetap berada "
+        f"di urutan terdepan."
+    )
