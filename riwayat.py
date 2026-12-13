@@ -11,7 +11,8 @@
 from datetime import datetime  # bagian dari Python standar
 
 AKSI_BISA_DIBATALKAN = ("TAMBAH", "UBAH_STOK", "UBAH_HARGA", "HAPUS")  # U4
-AKSI_VALID = AKSI_BISA_DIBATALKAN + ("UNDO",)                          # U4
+AKSI_VALID = AKSI_BISA_DIBATALKAN + ("UNDO", "CHECKOUT")               # U4, Q4
+# CHECKOUT sengaja tidak masuk AKSI_BISA_DIBATALKAN: checkout bukan entri undo
 
 
 # ---------------------------------------------------------------------------
@@ -69,14 +70,14 @@ class DoublyLinkedList:
         while sekarang is not None:
             yield sekarang
             sekarang = sekarang.prev
-            
+
     # -----------------------------------------------------------------------
     # Ringkasan jumlah catatan per aksi (dipakai R2)
     # -----------------------------------------------------------------------
     def hitung_per_aksi(self):
         """Hitung jumlah catatan per aksi lewat satu traversal.
-        Return (tambah, ubah_stok, ubah_harga, hapus, undo)."""
-        tambah = ubah_stok = ubah_harga = hapus = undo = 0       # U4
+        Return (tambah, ubah_stok, ubah_harga, hapus, undo, checkout)."""
+        tambah = ubah_stok = ubah_harga = hapus = undo = checkout = 0   # U4, Q4
         for node in self.maju():
             aksi = node.data["aksi"]
             if aksi == "TAMBAH":
@@ -89,14 +90,16 @@ class DoublyLinkedList:
                 hapus += 1
             elif aksi == "UNDO":                                 # U4
                 undo += 1
-        return tambah, ubah_stok, ubah_harga, hapus, undo        # U4
+            elif aksi == "CHECKOUT":                             # Q4
+                checkout += 1
+        return tambah, ubah_stok, ubah_harga, hapus, undo, checkout   # Q4
 
 
 # Satu linked list untuk seluruh riwayat selama program berjalan
 daftar_riwayat = DoublyLinkedList()
 
 # ---------------------------------------------------------------------------
-# R1: Catat riwayat otomatis (dipanggil dari F1, F4, F5, F6, dan Undo)
+# R1: Catat riwayat otomatis (dipanggil dari F1, F4, F5, F6, Undo, dan Checkout)
 # ---------------------------------------------------------------------------
 def format_angka(nilai):
     """15000.0 -> '15000', 8500.5 -> '8500.5', 50 -> '50' (untuk isi riwayat)."""
@@ -130,6 +133,14 @@ def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru,
         "aksi_dibatalkan": aksi_dibatalkan,                      # U4
     }
     daftar_riwayat.insert_akhir(catatan)
+
+
+def catat_checkout(kode_produk, nama_produk, stok_lama, stok_baru):
+    """Q4: catat SATU baris CHECKOUT untuk satu jenis produk di keranjang.
+    Dipanggil dari Q3 setelah stok berhasil dikurangi, sekali per jenis produk.
+    nilai_lama = stok sebelum checkout, nilai_baru = stok sesudah checkout."""
+    catat_riwayat("CHECKOUT", kode_produk, nama_produk,
+                  format_angka(stok_lama), format_angka(stok_baru))
 
 
 # ---------------------------------------------------------------------------
@@ -203,10 +214,11 @@ def tampilkan_semua_riwayat():
         return "Belum ada riwayat transaksi."
 
     tabel = buat_tabel_riwayat(daftar_riwayat.maju)
-    tambah, ubah_stok, ubah_harga, hapus, undo = daftar_riwayat.hitung_per_aksi()  # U4
+    tambah, ubah_stok, ubah_harga, hapus, undo, checkout = daftar_riwayat.hitung_per_aksi()  # Q4
     ringkasan = (
         f"Ringkasan : TAMBAH: {tambah} | UBAH_STOK: {ubah_stok} | "
         f"UBAH_HARGA: {ubah_harga} | HAPUS: {hapus} | UNDO: {undo} | "             # U4
+        f"CHECKOUT: {checkout} | "                                                # Q4
         f"Total: {daftar_riwayat.jumlah}"
     )
     return f"{tabel}\n{ringkasan}"
