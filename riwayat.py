@@ -70,37 +70,6 @@ class DoublyLinkedList:
             yield sekarang
             sekarang = sekarang.prev
             
-# -----------------------------------------------------------------------
-# R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
-# -----------------------------------------------------------------------
-    def tampil_terbaru(self, n):
-        """
-        Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
-        Mulai dari tail lalu mundur lewat prev. Kompleksitas O(N).
-        Return string tabel, atau pesan error/kosong.
-        """
-        if self.kosong():
-            return "Belum ada riwayat transaksi."
-
-        # Validasi N: harus bilangan bulat lebih dari 0
-        if not isinstance(n, int) or n <= 0:
-            return "Error: N harus berupa angka bulat lebih dari 0."
-
-        # Jika N lebih besar dari jumlah catatan, tampilkan semua tanpa error
-        batas = min(n, self.jumlah)
-
-        # Iterator terbatas: ambil 'batas' node pertama dari tail (mundur)
-        def iterator_terbatas():
-            dihitung = 0
-            for node in self.mundur():
-                if dihitung >= batas:
-                    break
-                yield node
-                dihitung += 1
-
-        tabel = buat_tabel_riwayat(iterator_terbatas)
-        return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"
-    
     # -----------------------------------------------------------------------
     # Ringkasan jumlah catatan per aksi (dipakai R2)
     # -----------------------------------------------------------------------
@@ -293,3 +262,31 @@ def tampilkan_riwayat_produk(kode_produk):
         f"Menampilkan {jumlah} riwayat untuk produk {kode}.\n"
         f"{tabel}"
     )
+
+# ---------------------------------------------------------------------------
+# R4: Tampilkan N catatan terbaru (Doubly Linked List + tail)
+# ---------------------------------------------------------------------------
+def tampilkan_riwayat_terbaru(n):
+    """
+    Tampilkan N catatan terbaru, urut dari paling baru ke lebih lama.
+    Menggunakan tail dan prev dari Doubly Linked List.
+    """
+    if daftar_riwayat.kosong():
+        return "Belum ada riwayat transaksi."
+
+    if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
+        return "Error: N harus berupa angka bulat lebih dari 0."
+
+    batas = min(n, daftar_riwayat.jumlah)
+
+    def iterator_terbatas():
+        dihitung = 0
+        for node in daftar_riwayat.mundur():
+            if dihitung >= batas:
+                break
+            yield node
+            dihitung += 1
+
+    tabel = buat_tabel_riwayat(iterator_terbatas)
+
+    return f"Menampilkan {batas} riwayat terbaru.\n{tabel}"

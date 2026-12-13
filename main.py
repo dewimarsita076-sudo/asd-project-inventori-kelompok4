@@ -73,14 +73,14 @@ def menu_riwayat_per_produk():
 
 def menu_riwayat_terbaru():
     print("\n=== Riwayat Terbaru (Terbaru ke Terlama) ===")
-    inp = input("Masukkan jumlah catatan terbaru yang ingin ditampilkan (masukkan angka): ").strip()
+    inp = input("Masukkan jumlah catatan terbaru yang ingin ditampilkan: ").strip()
 
     if not inp.isdigit() or int(inp) <= 0:
         print("Error: N harus berupa angka bulat lebih dari 0.")
         return
 
-    print(riwayat.daftar_riwayat.tampil_terbaru(int(inp)))
-    
+    print(riwayat.tampilkan_riwayat_terbaru(int(inp)))
+
 def menu_undo():
     print("\n=== Undo Aksi Terakhir ===")
     _, pesan = undo.undo_terakhir()
