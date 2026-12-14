@@ -38,9 +38,14 @@ class Stack:
     def is_empty(self):
         return len(self._isi) == 0
 
+
     def size(self):
         return len(self._isi)
 
+    def clear(self):
+        """Mengosongkan seluruh isi stack menggunakan operasi pop(). O(n)."""
+        while not self.is_empty():
+            self.pop()
 
 # Satu stack untuk seluruh aksi yang bisa dibatalkan selama program berjalan
 tumpukan_undo = Stack()
@@ -251,3 +256,10 @@ def lihat_aksi_terakhir():
         teks += f" (harga lama: Rp {riwayat.format_angka(entri['data_pulih'])})"
 
     return f"Aksi yang bisa dibatalkan: {tumpukan_undo.size()}\n{teks}"
+
+# ---------------------------------------------------------------------------
+# Q5: Kosongkan Stack Undo setelah checkout berhasil
+# ---------------------------------------------------------------------------
+def kosongkan_undo():
+    """Mengosongkan tumpukan_undo setelah checkout berhasil."""
+    tumpukan_undo.clear()

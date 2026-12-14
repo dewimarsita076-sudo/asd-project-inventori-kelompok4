@@ -336,7 +336,6 @@ def proses_checkout():
 
     # PUTARAN 2: Kurangi stok dan catat riwayat CHECKOUT (Q4)
     for item in rincian:
-
         index = produk.cari_index_by_kode(item["kode_produk"])
 
         if index == -1:
@@ -356,6 +355,9 @@ def proses_checkout():
             stok_lama,
             stok_baru,
         )
+
+    # Q5: Kosongkan stack undo setelah checkout berhasil
+    undo.kosongkan_undo()
 
     # Keluarkan pelanggan setelah checkout berhasil
     antrean_checkout.dequeue()
