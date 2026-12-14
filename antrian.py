@@ -311,10 +311,8 @@ def periksa_terdepan():
 
 def proses_checkout():
     """
-    Memproses checkout setelah operator menjawab y.
-
-    Tidak mencatat riwayat CHECKOUT dan tidak mengosongkan
-    Stack Undo karena keduanya merupakan pekerjaan Q4 dan Q5.
+    Memproses checkout setelah operator menjawab y:
+    mengurangi stok produk dan mencatat riwayat CHECKOUT (Q4).
     """
 
     pelanggan = antrean_checkout.front()
@@ -336,7 +334,7 @@ def proses_checkout():
 
     rincian, total = hasil
 
-    # PUTARAN 2: Kurangi stok setelah seluruh produk tervalidasi.
+    # PUTARAN 2: Kurangi stok dan catat riwayat CHECKOUT (Q4)
     for item in rincian:
 
         index = produk.cari_index_by_kode(item["kode_produk"])
@@ -347,7 +345,17 @@ def proses_checkout():
                 "tidak ditemukan."
             )
 
+        stok_lama = item["stok_lama"]
         produk.daftar_produk[index]["stok"] -= item["jumlah"]
+        stok_baru = produk.daftar_produk[index]["stok"]
+
+        # Q4: Catat satu baris CHECKOUT per jenis produk di keranjang
+        catat_checkout(
+            item["kode_produk"],
+            item["nama"],
+            stok_lama,
+            stok_baru,
+        )
 
     # Keluarkan pelanggan setelah checkout berhasil
     antrean_checkout.dequeue()
@@ -357,6 +365,7 @@ def proses_checkout():
         f"(no. {pelanggan['no_antrean']}) dilayani. "
         f"Total {produk.format_rupiah(total)}."
     )
+
 
 def pesan_batal():
     """
@@ -373,4 +382,21 @@ def pesan_batal():
         f"Pelayanan dibatalkan. Pelanggan "
         f"{pelanggan['nama_pelanggan']} tetap berada "
         f"di urutan terdepan."
+    )
+
+
+# ===========================================================================
+# Q4: Catat Checkout ke Riwayat
+# ===========================================================================
+def catat_checkout(kode_produk, nama_produk, stok_lama, stok_baru):
+    """
+    Mencatat satu baris CHECKOUT ke modul riwayat untuk satu jenis produk
+    di keranjang setelah stok berhasil dikurangi.
+    """
+    riwayat.catat_riwayat(
+        "CHECKOUT",
+        kode_produk,
+        nama_produk,
+        riwayat.format_angka(stok_lama),
+        riwayat.format_angka(stok_baru),
     )

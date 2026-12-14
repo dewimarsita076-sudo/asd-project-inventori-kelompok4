@@ -137,7 +137,6 @@ def tambah_produk(kode_produk, nama, kategori, harga, stok):
         "-",
         riwayat.ringkasan_produk(stok, harga)
     )
-    rekam_undo("TAMBAH", kode, "-")  # Tahap 3
 
     # Rekam undo setelah produk berhasil ditambahkan
     rekam_undo("TAMBAH", kode, "-")
@@ -215,7 +214,6 @@ def update_stok_produk(kode, stok_baru):
         str(stok_lama),
         str(stok_baru)
     )
-    rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)  # Tahap 3
 
     # Rekam undo setelah stok berhasil diperbarui
     rekam_undo("UBAH_STOK", produk["kode_produk"], stok_lama)
@@ -296,8 +294,6 @@ def hapus_produk(kode):
         riwayat.ringkasan_produk(produk["stok"], produk["harga"]),
         "-"
     )
-    # Tahap 3: index = posisi semula
-    rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), index)
 
     # Rekam undo setelah produk berhasil dihapus
     rekam_undo("HAPUS", produk["kode_produk"], produk.copy(), posisi=index)

@@ -135,14 +135,6 @@ def catat_riwayat(aksi, kode_produk, nama_produk, nilai_lama, nilai_baru,
     daftar_riwayat.insert_akhir(catatan)
 
 
-def catat_checkout(kode_produk, nama_produk, stok_lama, stok_baru):
-    """Q4: catat SATU baris CHECKOUT untuk satu jenis produk di keranjang.
-    Dipanggil dari Q3 setelah stok berhasil dikurangi, sekali per jenis produk.
-    nilai_lama = stok sebelum checkout, nilai_baru = stok sesudah checkout."""
-    catat_riwayat("CHECKOUT", kode_produk, nama_produk,
-                  format_angka(stok_lama), format_angka(stok_baru))
-
-
 # ---------------------------------------------------------------------------
 # Fungsi bantu membuat tabel riwayat (Traversal langsung tanpa salin ke list)
 # ---------------------------------------------------------------------------
