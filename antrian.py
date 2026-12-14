@@ -402,3 +402,76 @@ def catat_checkout(kode_produk, nama_produk, stok_lama, stok_baru):
         riwayat.format_angka(stok_lama),
         riwayat.format_angka(stok_baru),
     )
+
+    # ===========================================================================
+# Q6: Lihat Antrean
+# ===========================================================================
+def lihat_antrian():
+    """
+    Menampilkan seluruh pelanggan yang sedang menunggu dalam antrean (FIFO)
+    tanpa mengubah isi maupun urutan antrean.
+    """
+    # 1. Periksa is_empty() terlebih dahulu sebelum memanggil front()
+    if antrean_checkout.is_empty():
+        return "Antrean kosong."
+
+    # 2. Ambil salinan daftar antrean dengan to_list() dan pelanggan terdepan dengan front()
+    daftar_tunggu = antrean_checkout.to_list()
+    terdepan = antrean_checkout.front()
+    jumlah_menunggu = antrean_checkout.size()
+
+    header = (
+        "Posisi",
+        "No. Antrean",
+        "Nama Pelanggan",
+        "Jumlah Jenis Produk",
+        "Total Unit",
+    )
+
+    baris = []
+    for posisi, pelanggan in enumerate(daftar_tunggu, start=1):
+        keranjang = pelanggan["keranjang"]
+        jumlah_jenis = len(keranjang)
+        total_unit = sum(item["jumlah"] for item in keranjang)
+
+        baris.append((
+            str(posisi),
+            str(pelanggan["no_antrean"]),
+            pelanggan["nama_pelanggan"],
+            str(jumlah_jenis),
+            str(total_unit),
+        ))
+
+    # Hitung lebar kolom agar tabel rapi dan sejajar
+    lebar = [
+        max(len(header[i]), *(len(b[i]) for b in baris))
+        for i in range(len(header))
+    ]
+
+    def format_baris(isi):
+        return " | ".join((
+            isi[0].rjust(lebar[0]),
+            isi[1].rjust(lebar[1]),
+            isi[2].ljust(lebar[2]),
+            isi[3].rjust(lebar[3]),
+            isi[4].rjust(lebar[4]),
+        ))
+
+    garis = "-+-".join("-" * panjang for panjang in lebar)
+
+    hasil = [
+        f"Jumlah pelanggan menunggu: {jumlah_menunggu}",
+        "",
+        format_baris(header),
+        garis,
+    ]
+
+    for isi in baris:
+        hasil.append(format_baris(isi))
+
+    hasil.extend([
+        garis,
+        f"Terdepan: no. {terdepan['no_antrean']} {terdepan['nama_pelanggan']}.",
+    ])
+
+    return "\n".join(hasil)
